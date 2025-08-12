@@ -19,9 +19,11 @@ except Exception:
     genai = None
 
 
-def configure_gemini(api_key: Optional[str]):
+def configure_gemini(api_key: Optional[str] = None):
     if not api_key:
-        return None
+        api_key = os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError("Google API key not set. Please set the GOOGLE_API_KEY environment variable.")
     if genai is None:
         raise RuntimeError("google-generativeai is not installed but GOOGLE_API_KEY provided")
     genai.configure(api_key=api_key)
@@ -773,8 +775,7 @@ def process_pdf_to_murag_unified(pdf_path: Path, use_gemini: bool = True) -> Lis
     # Prepare vision model
     model = None
     if use_gemini:
-        api_key = "AIzaSyAf-jE3_q2IdA9YQ7mgKdjjyktKF3EXzjw"
-        model = configure_gemini(api_key)
+        model = configure_gemini()
 
     # Page images
     page_images = []
